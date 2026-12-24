@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 16px; font-size: 12px; color: var(--figma-color-text); background: var(--figma-color-bg); }
+  h1 { font-size: 15px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
+  h1 .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #22d3ee; display: inline-flex; align-items: center; justify-content: center; color: #22d3ee; font-size: 12px; flex: none; }
+  .sub { color: var(--figma-color-text-secondary); margin: 0 0 14px; line-height: 1.45; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type="text"], input[type="password"] { width: 100%; padding: 8px; border: 1px solid var(--figma-color-border-strong); border-radius: 6px; background: var(--figma-color-bg); color: var(--figma-color-text); font-size: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  button { border: 0; border-radius: 6px; padding: 9px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  button.primary { background: #06203a; color: #fff; width: 100%; margin-top: 14px; padding: 11px; }
+  button.primary:disabled { opacity: .45; cursor: default; }
+  button.ghost { background: transparent; border: 1px solid var(--figma-color-border-strong); color: var(--figma-color-text); }
+  button.small { padding: 6px 9px; font-size: 11px; }
+  .hint { color: var(--figma-color-text-secondary); font-size: 11px; line-height: 1.5; margin-top: 6px; }
+  .hint a, .link { color: #0e8fb8; cursor: pointer; text-decoration: underline; }
+  .checks { display: flex; gap: 14px; margin-top: 4px; }
+  .checks label { font-weight: 400; margin: 0; display: flex; gap: 5px; align-items: center; }
+  details { margin-top: 16px; border-top: 1px solid var(--figma-color-border); padding-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .verdict { border-radius: 8px; padding: 10px 12px; margin-top: 14px; font-weight: 700; font-size: 13px; }
+  .verdict.conflict { background: #fde8e8; color: #8f1d1d; }
+  .verdict.high_risk { background: #fdeeda; color: #8a4a08; }
+  .verdict.review { background: #fdf6da; color: #6d5a06; }
+  .verdict.clear { background: #e2f7e5; color: #14532d; }
+  .expl { margin-top: 8px; line-height: 1.5; }
+  .match { border: 1px solid var(--figma-color-border); border-radius: 8px; padding: 8px 10px; margin-top: 8px; line-height: 1.5; }
+  .match b { font-size: 12px; }
+  .match .meta { color: var(--figma-color-text-secondary); }
+  .err { background: #fde8e8; color: #8f1d1d; border-radius: 8px; padding: 10px 12px; margin-top: 14px; line-height: 1.5; }
+  .credits { color: var(--figma-color-text-secondary); margin-top: 10px; font-size: 11px; }
+  .logoBox { margin-top: 16px; border-top: 1px solid var(--figma-color-border); padding-top: 10px; }
+  .logoBox img { max-width: 100%; max-height: 180px; border: 1px solid var(--figma-color-border); border-radius: 8px; margin-top: 8px; background: #fff; }
+  .selInfo { background: var(--figma-color-bg-secondary); border-radius: 8px; padding: 8px 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <h1><span class="dot">◉</span> ONOMARK Brand Check</h1>
+  <p class="sub">Check the name you are designing against live trademarks in the
+  United States and Canada — verdict and explained matches, without leaving Figma.</p>
+
+  <div class="selInfo" id="selInfo">Reading your selection…</div>
+  <div class="row" style="margin-top:8px">
+    <button class="ghost small" id="useSel">Use selected text as the name</button>
+    <button class="ghost small" id="refreshSel">Refresh selection</button>
+  </div>
+
+  <label for="name">Brand name to check</label>
+  <input type="text" id="name" placeholder="e.g. VELORA" autocomplete="off" />
+
+  <label>Registers</label>
+  <div class="checks">
+    <label><input type="checkbox" id="cUS" checked /> United States</label>
+    <label><input type="checkbox" id="cCA" checked /> Canada</label>
+  </div>
+
+  <button class="primary" id="check">Check this name</button>
+  <p class="hint">A name check costs 100 credits on your ONOMARK account
+  (50 at higher monthly volume). If a check cannot be completed, the charge is
+  fully refunded. Get an API key with 25 free trial credits in the
+  <span class="link" data-open="https://onomark.com/developers/panel/">developer panel</span>.</p>
+
+  <div id="out"></div>
+
+  <div class="logoBox">
+    <label style="margin-top:0">Your logo / selected frame (optional)</label>
+    <p class="hint" style="margin-top:0">Export the frame or layer you have selected as a PNG.
+    The ONOMARK check is name-based; keep the exported logo with your files and pair it
+    with the full report at onomark.com.</p>
+    <button class="ghost" id="exportBtn">Export selection as PNG</button>
+    <div id="logoOut"></div>
+  </div>
+
+  <details>
+    <summary>Settings — your ONOMARK API key</summary>
+    <label for="key">API key (starts with onmk_)</label>
+    <input type="password" id="key" placeholder="onmk_…" autocomplete="off" />
+    <div class="row" style="margin-top:8px">
+      <button class="ghost small" id="saveKey">Save key on this device</button>
+      <button class="ghost small" id="clearKey">Remove key</button>
+    </div>
+    <p class="hint">The key is stored only in Figma's local storage on this device and is
+    sent only to the ONOMARK API as the <i>x-api-key</i> header of your own checks.
+    No key yet? <span class="link" data-open="https://onomark.com/developers/">onomark.com/developers</span> ·
+    Support: <span class="link" data-open="mailto:support@onomark.com">support@onomark.com</span></p>
+  </details>
+
+<script>
+  var GATEWAY = "https://nqnqpbusjrsartwjfznu.supabase.co/functions/v1/onomark-gateway";
+  var $ = function (id) { return document.getElementById(id); };
+  var lastSelection = { count: 0, textName: "", firstNodeName: "", firstNodeType: "" };
+
+  function post(msg) { parent.postMessage({ pluginMessage: msg }, "*"); }
+
+  document.querySelectorAll("[data-open]").forEach(function (el) {
+    el.addEventListener("click", function () { post({ type: "open-url", url: el.getAttribute("data-open") }); });
+  });
+
+  function renderSelection() {
+    var s = lastSelection;
+    if (!s.count) { $("selInfo").textContent = "Nothing is selected. Select a text layer to reuse its text as the name, or just type the name below."; return; }
+    var t = "Selected: " + s.firstNodeName + " (" + s.firstNodeType + ")" + (s.count > 1 ? " and " + (s.count - 1) + " more" : "");
+    if (s.textName) t += " · Text found: “" + s.textName + "”";
+    $("selInfo").textContent = t;
+  }
+
+  $("useSel").addEventListener("click", function () {
+    if (lastSelection.textName) { $("name").value = lastSelection.textName; }
+    else post({ type: "notify", message: "Select a text layer first — its text becomes the name." });
+  });
+  $("refreshSel").addEventListener("click", function () { post({ type: "get-selection" }); });
+  $("saveKey").addEventListener("click", function () { post({ type: "save-key", key: $("key").value.trim() }); });
+  $("clearKey").addEventListener("click", function () { post({ type: "clear-key" }); });
+
+  var VERDICTS = {
+    conflict: ["✕ Conflict", "An identical live trademark was found."],
+    high_risk: ["! High risk", "Very similar live trademarks were found."],
+    review: ["? Review the matches", "Similar live trademarks exist."],
+    clear: ["✓ No matches found", "No identical or similar live trademarks were found in the searched registers."]
+  };
+
+  function showError(title, body, link) {
+    var html = "<div class='err'><b>" + title + "</b><br/>" + body;
+    if (link) html += " <span class='link' id='errLink'>" + link.label + "</span>";
+    html += "</div>";
+    $("out").innerHTML = html;
+    if (link) $("errLink").addEventListener("click", function () { post({ type: "open-url", url: link.url }); });
+  }
+
+  $("check").addEventListener("click", async function () {
+    var key = $("key").value.trim();
+    var name = $("name").value.trim();
+    var countries = [];
+    if ($("cUS").checked) countries.push("US");
+    if ($("cCA").checked) countries.push("CA");
+    $("out").innerHTML = "";
+    if (!key) { showError("Add your API key first", "Open Settings below and paste the key from your ONOMARK developer panel.", { label: "Get a key", url: "https://onomark.com/developers/panel/" }); return; }
+    if (name.length < 2) { showError("The name is too short", "Type at least 2 characters."); return; }
+    if (!countries.length) { showError("Pick a register", "Select the United States, Canada, or both."); return; }
+    var btn = $("check"); btn.disabled = true; btn.textContent = "Checking…";
+    try {
+      var res = await fetch(GATEWAY + "/v1/trademarks/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-key": key },
+        body: JSON.stringify({ name: name, countries: countries, limit: 10 })
+      });
+      var body = null;
+      try { body = await res.json(); } catch (e) { /* handled below */ }
+      if (!res.ok || !body || !body.data) {
+        var code = body && body.error ? body.error : "";
+        if (res.status === 401 || code === "invalid_key" || code === "missing_or_invalid_api_key")
+          showError("That API key was not accepted", "Check the key in Settings, or create a new one in the developer panel.", { label: "Developer panel", url: "https://onomark.com/developers/panel/" });
+        else if (res.status === 402 || code === "insufficient_credits")
+          showError("Not enough credits", "A name check costs 100 credits. Your trial's 25 free credits cover the validation endpoints — top up to run trademark checks.", { label: "See credit packs", url: "https://onomark.com/developers/pricing/" });
+        else if (res.status === 403 || code === "key_revoked")
+          showError("This key has been revoked", "Create a new key in the developer panel and paste it in Settings.", { label: "Developer panel", url: "https://onomark.com/developers/panel/" });
+        else if (res.status === 429 || code === "rate_limited")
+          showError("Rate limit reached", "Wait a minute and run the check again. Nothing was charged.");
+        else if (res.status === 502 || code === "source_unavailable")
+          showError("The check could not be completed", "No credits were charged — the charge is fully refunded. Try again in a moment.");
+        else
+          showError("Something went wrong", (body && body.detail) ? body.detail : ("HTTP " + res.status + ". If it persists, write to support@onomark.com."));
+        return;
+      }
+      var d = body.data;
+      var v = VERDICTS[d.verdict] || ["Result", ""];
+      var html = "<div class='verdict " + d.verdict + "'>" + v[0] + " — “" + d.query + "”</div>";
+      html += "<p class='expl'>" + (d.explanation || v[1]) + "</p>";
+      (d.matches || []).forEach(function (m) {
+        var sim = (m.similitud === null || m.similitud === undefined) ? "" : " · Similarity " + Math.round(m.similitud * 100) + "%";
+        var cls = (m.clases && m.clases.length) ? " · Classes " + m.clases.join(", ") : "";
+        html += "<div class='match'><b>" + m.denominacion + "</b> <span class='meta'>(" + m.country + ")</span><br/>" +
+          "<span class='meta'>Owner:</span> " + (m.titular || "—") + "<br/>" +
+          "<span class='meta'>Status:</span> " + (m.estado_registro || "—") + cls + sim + "</div>";
+      });
+      if (d.truncated) html += "<p class='hint'>More matches exist than shown here (" + d.total_matches + " in total). The full report is available at onomark.com.</p>";
+      html += "<p class='credits'>Credits charged: " + body.credits_charged + " · Balance after: " + body.balance_after + " · Answered in " + Math.round(body.latency_ms / 100) / 10 + "s</p>";
+      $("out").innerHTML = html;
+    } catch (e) {
+      showError("Network error", "Figma could not reach the ONOMARK API. Check your connection and try again.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Check this name";
+    }
+  });
+
+  $("exportBtn").addEventListener("click", function () { post({ type: "export-selection" }); });
+
+  window.onmessage = function (event) {
+    var msg = event.data && event.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === "selection") { lastSelection = msg.selection; renderSelection(); }
+    if (msg.type === "api-key") { $("key").value = msg.key || ""; }
+    if (msg.type === "export-error") { $("logoOut").innerHTML = "<div class='err'>" + msg.message + "</div>"; }
+    if (msg.type === "selection-image") {
+      var blob = new Blob([msg.bytes], { type: "image/png" });
+      var url = URL.createObjectURL(blob);
+      $("logoOut").innerHTML = "";
+      var img = document.createElement("img"); img.src = url; img.alt = msg.name;
+      var a = document.createElement("a");
+      a.href = url; a.download = (msg.name || "onomark-selection") + ".png";
+      a.textContent = "Download " + (msg.name || "selection") + ".png";
+      a.className = "link";
+      $("logoOut").appendChild(img);
+      $("logoOut").appendChild(document.createElement("br"));
+      $("logoOut").appendChild(a);
+    }
+  };
+
+  post({ type: "ready" });
+  post({ type: "load-key" });
+</script>
+</body>
+</html>
